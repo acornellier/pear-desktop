@@ -577,6 +577,19 @@
         "button": "Download"
       }
     },
+    "dynamic-theme": {
+      "name": "Dynamic Theme",
+      "description": "Light and dark themes that follow your system setting, accented with colors from the current album art",
+      "menu": {
+        "mode": {
+          "label": "Theme",
+          "system": "Follow system",
+          "light": "Light",
+          "dark": "Dark"
+        },
+        "album-accent": "Accent from album art"
+      }
+    },
     "equalizer": {
       "description": "Adds an equalizer to the player",
       "menu": {

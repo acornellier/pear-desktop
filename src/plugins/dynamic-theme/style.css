@@ -1,0 +1,53 @@
+/* Hand-written touches on top of the recolored palette. --dt-accent and
+   --dt-accent-soft are set by the renderer for the current mode. */
+
+html {
+  transition:
+    --dt-hue 900ms ease,
+    --dt-chroma 900ms ease;
+}
+
+::selection {
+  background: var(--dt-accent-soft);
+}
+
+/* Seek bar and volume: the accent, not YouTube red. */
+#progress-bar.ytmusic-player-bar,
+.volume-slider.ytmusic-player-bar,
+.expand-volume-slider.ytmusic-player-bar {
+  --paper-slider-active-color: var(--dt-accent) !important;
+  --paper-slider-knob-color: var(--dt-accent) !important;
+  --paper-slider-knob-start-color: var(--dt-accent) !important;
+}
+
+/* Play/pause: the one button that should catch the eye. */
+#play-pause-button.ytmusic-player-bar {
+  color: var(--dt-accent) !important;
+  --iron-icon-fill-color: var(--dt-accent) !important;
+}
+
+/* Selected filter chip. */
+ytmusic-chip-cloud-chip-renderer[is-selected] a.yt-simple-endpoint {
+  background: var(--dt-accent) !important;
+  color: var(--dt-on-accent) !important;
+  border-color: transparent !important;
+}
+
+/* Where you are: the current song in the queue, the current page in the sidebar. */
+ytmusic-player-queue-item[selected],
+ytmusic-guide-entry-renderer[active] tp-yt-paper-item {
+  background: var(--dt-accent-soft) !important;
+}
+ytmusic-guide-entry-renderer[active] yt-icon {
+  color: var(--dt-accent) !important;
+}
+
+/* The big play button on album, playlist and artist pages. */
+ytmusic-responsive-header-renderer ytmusic-play-button-renderer,
+ytmusic-immersive-header-renderer ytmusic-play-button-renderer {
+  background-color: var(--dt-accent) !important;
+}
+ytmusic-responsive-header-renderer ytmusic-play-button-renderer yt-icon,
+ytmusic-immersive-header-renderer ytmusic-play-button-renderer yt-icon {
+  color: var(--dt-on-accent) !important;
+}
