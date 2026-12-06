@@ -1,0 +1,169 @@
+/* Colors come from YouTube's own variables, so the Dynamic Theme plugin's
+   light mode recolors these too. */
+:root {
+  --pf-accent: var(--dt-accent, var(--ytmusic-brand-link-text, #3ea6ff));
+}
+
+/* The sidebar's playlists, laid out by `order` from the folder tree. */
+.pf-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-items > .pf-row {
+  flex: none;
+  position: relative;
+  /* Indented rows get narrower, not wider than the sidebar. */
+  width: auto !important;
+  min-width: 0;
+  margin-inline-start: calc(var(--pf-depth, 0) * 16px);
+}
+
+.pf-items > [pf-hidden] {
+  display: none !important;
+}
+
+.pf-items > .pf-dragging {
+  opacity: 0.4;
+}
+
+/* Folder rows: a chevron that turns when the folder is closed. */
+.pf-items > [pf-folder]::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  translate: 0 -50%;
+  background: var(--ytmusic-text-secondary, currentColor);
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>')
+    center / contain no-repeat;
+  transition: rotate 150ms ease;
+  pointer-events: none;
+}
+
+.pf-items > [pf-folder][pf-collapsed]::after {
+  rotate: -90deg;
+}
+
+/* YouTube makes room for a play button on hover; folders have none. */
+.pf-items > [pf-folder] tp-yt-paper-item {
+  padding-inline-end: 44px !important;
+}
+
+/* Drop targets. */
+.pf-items > [pf-drop='before'] {
+  box-shadow: inset 0 2px 0 var(--pf-accent);
+}
+
+.pf-items > [pf-drop='after'] {
+  box-shadow: inset 0 -2px 0 var(--pf-accent);
+}
+
+.pf-items > [pf-drop='into'] tp-yt-paper-item {
+  background-color: var(--ytmusic-guide-hover);
+  outline: 2px solid var(--pf-accent);
+  outline-offset: -2px;
+}
+
+.pf-rename {
+  position: absolute;
+  inset-inline: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 10px;
+  border: 2px solid var(--pf-accent);
+  border-radius: 8px;
+  outline: none;
+  background: var(--ytmusic-menu-popup-background, #212121);
+  color: var(--ytmusic-text-primary, #fff);
+  font: 500 14px var(--ytmusic-standard-text-font-family, Roboto, sans-serif);
+}
+
+/* "New playlist" shares its row with the new-folder button. */
+.pf-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-buttons > yt-button-renderer {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-new-folder {
+  flex: none;
+  width: 36px;
+  padding: 0 !important;
+  justify-content: center;
+}
+
+.pf-new-folder svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Context menu, after YouTube's popup menus. */
+.pf-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 220px;
+  max-width: 320px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--ytmusic-menu-popup-background, #212121);
+  color: var(--ytmusic-text-primary, #fff);
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.35);
+  font: 400 14px var(--ytmusic-standard-text-font-family, Roboto, sans-serif);
+}
+
+.pf-menu button {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  padding-inline-start: calc(16px + var(--pf-indent, 0) * 16px);
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pf-menu button:hover,
+.pf-menu button:focus-visible {
+  background: var(
+    --ytmusic-menu-renderer-button-hover-background,
+    rgb(255 255 255 / 0.1)
+  );
+  outline: none;
+}
+
+.pf-menu button:disabled {
+  background: none;
+  color: var(--ytmusic-text-disabled, rgb(255 255 255 / 0.4));
+  cursor: default;
+}
+
+.pf-menu .pf-heading {
+  padding: 8px 16px 4px;
+  color: var(--ytmusic-text-secondary, rgb(255 255 255 / 0.7));
+  font-size: 12px;
+}
+
+.pf-menu hr {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--ytmusic-guide-hover, rgb(255 255 255 / 0.2));
+}

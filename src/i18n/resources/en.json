@@ -741,6 +741,26 @@
         "button": "Speed"
       }
     },
+    "playlist-folders": {
+      "name": "Playlist Folders",
+      "description": "Group the playlists in the sidebar into folders, like Spotify. Drag playlists onto a folder, or right-click one. Folders are kept on this computer",
+      "new-folder": "New folder",
+      "default-name": "New folder",
+      "empty": "Empty folder",
+      "folders_one": "{{count}} folder",
+      "folders_other": "{{count}} folders",
+      "playlists_one": "{{count}} playlist",
+      "playlists_other": "{{count}} playlists",
+      "menu": {
+        "rename": "Rename",
+        "new-subfolder": "New folder inside",
+        "new-folder-with": "New folder with this playlist",
+        "move-to": "Move to folder",
+        "move-to-top": "Move out of folder",
+        "remove-from-folder": "Remove from folder",
+        "delete": "Delete folder"
+      }
+    },
     "precise-volume": {
       "description": "Control the volume precisely using mousewheel/hotkeys, with a custom HUD and customizable volume steps",
       "menu": {
