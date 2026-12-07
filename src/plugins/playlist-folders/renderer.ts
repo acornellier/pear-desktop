@@ -93,14 +93,21 @@ const setStyle = (el: HTMLElement, name: string, value: string) => {
   }
 };
 
-/** The sidebar section with "New playlist" and the playlists under it. */
+/**
+ * The sidebar section with "New playlist" and the playlists under it. Signed
+ * out, a "Sign in" section has a button too, but no playlists.
+ */
 const findSection = () =>
   [
     ...document.querySelectorAll<HTMLElement>('ytmusic-guide-section-renderer'),
   ].find(
     (section) =>
       section.querySelector(':scope > #buttons yt-button-renderer') &&
-      section.querySelector(':scope > #items'),
+      [
+        ...section.querySelectorAll<Entry>(
+          `:scope > #items > ${ENTRY}:not([${FOLDER_ATTR}])`,
+        ),
+      ].some((entry) => playlistId(entry.data)?.startsWith('VL')),
   ) ?? null;
 
 const subtitle = (folder: Folder, present: Set<string>) => {
@@ -121,6 +128,8 @@ export const renderer = createRenderer<
     folders: Tree;
     /** Playlists not in the tree, in the order the sidebar shows them. */
     unplaced: string[];
+    /** Trees saved but not yet echoed back by onConfigChange. */
+    echoes: string[];
     save: (folders: Tree) => void;
     section: HTMLElement | null;
     items: HTMLElement | null;
@@ -156,6 +165,7 @@ export const renderer = createRenderer<
 >({
   folders: [],
   unplaced: [],
+  echoes: [],
   save: () => {},
   section: null,
   items: null,
@@ -173,6 +183,10 @@ export const renderer = createRenderer<
     this.folders = (await getConfig()).folders ?? [];
     this.save = (folders) => {
       this.folders = folders;
+      // Every save comes back through onConfigChange a moment later, maybe
+      // after a newer change: that echo must not undo the newer one.
+      this.echoes.push(JSON.stringify(folders));
+      if (this.echoes.length > 50) this.echoes.shift();
       setConfig({ folders })?.catch((error: unknown) =>
         console.error('[playlist-folders]', error),
       );
@@ -211,7 +225,13 @@ export const renderer = createRenderer<
 
   onConfigChange(config) {
     const folders = config.folders ?? [];
-    if (JSON.stringify(folders) === JSON.stringify(this.folders)) return;
+    const json = JSON.stringify(folders);
+    const echo = this.echoes.indexOf(json);
+    if (echo >= 0) {
+      this.echoes.splice(0, echo + 1);
+      return;
+    }
+    if (json === JSON.stringify(this.folders)) return;
     this.folders = folders;
     this.reconcile();
   },

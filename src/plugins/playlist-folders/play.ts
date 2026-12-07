@@ -84,6 +84,14 @@ export const playPlaylists = async (
     },
   });
   queue.dispatch({ type: 'SET_INDEX', payload: 0 });
+  // Nothing played since the page loaded: YouTube still hides its player bar.
+  if (
+    document
+      .querySelector('ytmusic-player')
+      ?.getAttribute('player-ui-state') === 'INACTIVE'
+  ) {
+    store.dispatch({ type: 'SET_PLAYER_UI_STATE', payload: 'PLAYER_BAR_ONLY' });
+  }
 
   // Selecting a track loads it, but doesn't always start it.
   const first = videoOf(items[0])?.videoId;
@@ -95,7 +103,8 @@ export const playPlaylists = async (
   for (let tries = 0; tries < 25; tries++) {
     await new Promise((resolve) => setTimeout(resolve, 200));
     const state = player.getPlayerState();
-    if (state === 1) break;
+    const video = document.querySelector('video');
+    if (state === 1 || (video && !video.paused)) break;
     // -1 unstarted, 2 paused, 5 cued: loaded but waiting.
     const waiting = state === -1 || state === 2 || state === 5;
     if (
