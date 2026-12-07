@@ -87,9 +87,9 @@ export const playPlaylists = async (
 
   // Selecting a track loads it, but doesn't always start it.
   const first = videoOf(items[0])?.videoId;
-  const player = document.querySelector('#movie_player') as
-    | (HTMLElement & MusicPlayer)
-    | null;
+  const player = document.querySelector<HTMLElement & MusicPlayer>(
+    '#movie_player',
+  );
   if (!player) return items.length;
   let nudged = -Infinity;
   for (let tries = 0; tries < 25; tries++) {
