@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { createRenderer } from '@/utils';
 
+import { playPlaylists } from './play';
 import style from './style.css?inline';
 import {
   addFolder,
@@ -17,6 +18,7 @@ import {
   type Folder,
   type Position,
   type Ref,
+  type Tree,
 } from './tree';
 
 import type { PlaylistFoldersConfig } from './index';
@@ -40,6 +42,8 @@ const DEPTH_VAR = '--pf-depth';
 const ROW_CLASS = 'pf-row';
 const RESCAN_MS = 1000;
 
+const PLAY_ICON =
+  '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>';
 const FOLDER_PLUS_ICON =
   '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2Z"/></svg>';
 
@@ -114,8 +118,10 @@ const subtitle = (folder: Folder, present: Set<string>) => {
 
 export const renderer = createRenderer<
   {
-    folders: Folder[];
-    save: (folders: Folder[]) => void;
+    folders: Tree;
+    /** Playlists not in the tree, in the order the sidebar shows them. */
+    unplaced: string[];
+    save: (folders: Tree) => void;
     section: HTMLElement | null;
     items: HTMLElement | null;
     rows: Map<string, Entry>;
@@ -140,6 +146,7 @@ export const renderer = createRenderer<
     onContextMenu(event: MouseEvent): void;
     toggle(id: string): void;
     newFolder(parentId: string | null, playlist?: string): void;
+    play(id: string, shuffle: boolean): void;
     rename(id: string): void;
     openMenu(x: number, y: number, items: MenuItem[]): void;
     closeMenu(): void;
@@ -148,6 +155,7 @@ export const renderer = createRenderer<
   PlaylistFoldersConfig
 >({
   folders: [],
+  unplaced: [],
   save: () => {},
   section: null,
   items: null,
@@ -267,7 +275,9 @@ export const renderer = createRenderer<
         if (!row || target.closest('.pf-rename')) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        this.toggle(row.getAttribute(FOLDER_ATTR)!);
+        const id = row.getAttribute(FOLDER_ATTR)!;
+        if (target.closest('.pf-play')) this.play(id, false);
+        else this.toggle(id);
       },
       { ...options, capture: true },
     );
@@ -276,7 +286,7 @@ export const renderer = createRenderer<
       (event) => {
         const target = event.target as Element;
         const row = target.closest(`[${FOLDER_ATTR}]`);
-        if (!row || target.closest('.pf-rename')) return;
+        if (!row || target.closest('.pf-rename, .pf-play')) return;
         const id = row.getAttribute(FOLDER_ATTR)!;
         if (event.key === 'Enter' || event.key === ' ') this.toggle(id);
         else if (event.key === 'F2') this.rename(id);
@@ -371,11 +381,18 @@ export const renderer = createRenderer<
       setAttr(el, HIDDEN_ATTR, hidden ? '' : null);
     };
 
-    const pinned = (el: Entry) => {
+    // Unplaced playlists first, pinned ones (Liked Music) at the very top.
+    const unplaced = natives.filter((el) => {
       const id = el.getAttribute(PLAYLIST_ATTR);
-      return isPinned(el.data) && !(id && placed.has(id));
-    };
-    for (const el of natives) if (pinned(el)) place(el, 0, false);
+      return !(id && placed.has(id));
+    });
+    unplaced.sort(
+      (a, b) => Number(isPinned(b.data)) - Number(isPinned(a.data)),
+    );
+    for (const el of unplaced) place(el, 0, false);
+    this.unplaced = unplaced
+      .map((el) => el.getAttribute(PLAYLIST_ATTR))
+      .filter((id): id is string => !!id);
 
     const used = new Set<string>();
     const walk = (list: Child[], depth: number, hidden: boolean) => {
@@ -391,11 +408,6 @@ export const renderer = createRenderer<
       }
     };
     walk(this.folders, 0, false);
-
-    for (const el of natives) {
-      const id = el.getAttribute(PLAYLIST_ATTR);
-      if (!pinned(el) && !(id && placed.has(id))) place(el, 0, false);
-    }
 
     for (const [id, row] of this.rows) {
       if (used.has(id)) continue;
@@ -426,6 +438,19 @@ export const renderer = createRenderer<
       };
     }
     setAttr(row, COLLAPSED_ATTR, folder.collapsed ? '' : null);
+    if (!row.querySelector(':scope > .pf-play')) {
+      const play = document.createElement('button');
+      play.className = 'pf-play';
+      play.draggable = false;
+      play.innerHTML = PLAY_ICON;
+      row.append(play);
+    }
+    const play = row.querySelector<HTMLElement>(':scope > .pf-play')!;
+    const label = t('plugins.playlist-folders.menu.play-named', {
+      name: folder.name,
+    });
+    setAttr(play, 'title', label);
+    setAttr(play, 'aria-label', label);
     const item = row.querySelector('tp-yt-paper-item');
     if (item) {
       setAttr(item, 'role', 'button');
@@ -500,13 +525,7 @@ export const renderer = createRenderer<
     if (!drag || !row || !ref) return;
     event.preventDefault();
     const position = this.dropPosition(row, ref, event);
-    const next = move(
-      this.folders,
-      drag,
-      ref,
-      position,
-      (folder) => !folder.collapsed,
-    );
+    const next = move(this.folders, drag, ref, position, this.unplaced);
     if (!next) return;
     // Open a closed folder that something was dropped into.
     const into =
@@ -529,6 +548,15 @@ export const renderer = createRenderer<
 
     if (ref.kind === 'folder') {
       items.push(
+        {
+          label: t('plugins.playlist-folders.menu.play'),
+          action: () => this.play(ref.id, false),
+        },
+        {
+          label: t('plugins.playlist-folders.menu.shuffle'),
+          action: () => this.play(ref.id, true),
+        },
+        'separator',
         {
           label: t('plugins.playlist-folders.menu.rename'),
           action: () => this.rename(ref.id),
@@ -607,13 +635,26 @@ export const renderer = createRenderer<
     };
     let tree = this.folders;
     if (parentId) tree = updateFolder(tree, parentId, { collapsed: false });
-    tree = addFolder(tree, folder, parentId);
+    tree = addFolder(tree, folder, parentId, this.unplaced);
     if (playlist) {
       tree =
         moveInto(tree, { kind: 'playlist', id: playlist }, folder.id) ?? tree;
     }
     this.save(tree);
     this.rename(folder.id);
+  },
+
+  play(id, shuffle) {
+    const folder = findFolder(this.folders, id);
+    if (!folder) return;
+    const row = this.rows.get(id);
+    row?.setAttribute('pf-loading', '');
+    playPlaylists([...playlistIds(folder.children)], {
+      shuffle,
+      title: folder.name,
+    })
+      .catch((error: unknown) => console.error('[playlist-folders]', error))
+      .finally(() => row?.removeAttribute('pf-loading'));
   },
 
   rename(id) {

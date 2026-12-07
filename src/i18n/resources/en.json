@@ -752,6 +752,9 @@
       "playlists_one": "{{count}} playlist",
       "playlists_other": "{{count}} playlists",
       "menu": {
+        "play": "Play",
+        "shuffle": "Shuffle play",
+        "play-named": "Play {{name}}",
         "rename": "Rename",
         "new-subfolder": "New folder inside",
         "new-folder-with": "New folder with this playlist",

@@ -47,9 +47,63 @@
   rotate: -90deg;
 }
 
-/* YouTube makes room for a play button on hover; folders have none. */
+/* Room for the chevron, and on hover for the play button too. */
 .pf-items > [pf-folder] tp-yt-paper-item {
   padding-inline-end: 44px !important;
+}
+
+.pf-items
+  > [pf-folder]:is(:hover, :focus-within, [pf-loading])
+  tp-yt-paper-item {
+  padding-inline-end: 84px !important;
+}
+
+/* Plays the whole folder: shown on hover, like YouTube's play buttons. */
+.pf-play {
+  position: absolute;
+  inset-inline-end: 46px;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  translate: 0 -50%;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ytmusic-text-primary, #fff);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.pf-play svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pf-items > [pf-folder]:is(:hover, :focus-within, [pf-loading]) .pf-play {
+  opacity: 1;
+}
+
+.pf-play:hover,
+.pf-play:focus-visible {
+  background: var(--ytmusic-guide-hover, rgb(255 255 255 / 0.2));
+  outline: none;
+}
+
+/* Fetching the folder's tracks. */
+[pf-loading] .pf-play {
+  animation: pf-pulse 800ms ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes pf-pulse {
+  to {
+    opacity: 0.3;
+  }
 }
 
 /* Drop targets. */

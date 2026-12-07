@@ -3,12 +3,12 @@ import { createPlugin } from '@/utils';
 
 import { renderer } from './renderer';
 
-import type { Folder } from './tree';
+import type { Tree } from './tree';
 
 export type PlaylistFoldersConfig = {
   enabled: boolean;
-  /** Root folders. Kept on this machine only: YouTube has no folders. */
-  folders: Folder[];
+  /** The sidebar's layout. Kept on this machine only: YouTube has no folders. */
+  folders: Tree;
 };
 
 const defaultConfig: PlaylistFoldersConfig = {
