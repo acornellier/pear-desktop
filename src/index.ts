@@ -334,6 +334,10 @@ async function createMainWindow() {
   const windowMaximized = config.get('window-maximized');
   const windowPosition: Electron.Point = config.get('window-position');
   const useInlineMenu = await config.plugins.isEnabled('in-app-menu');
+  // Fork: the window-controls plugin draws its own buttons in the nav bar.
+  const useWindowControls =
+    is.linux() && (await config.plugins.isEnabled('window-controls'));
+  const frameless = useInlineMenu || useWindowControls;
 
   const defaultTitleBarOverlayOptions: Electron.TitleBarOverlay = {
     color: '#00000000',
@@ -342,7 +346,7 @@ async function createMainWindow() {
   };
 
   const decorations: Partial<BrowserWindowConstructorOptions> = {
-    frame: !is.macOS() && !useInlineMenu,
+    frame: !is.macOS() && !frameless,
     titleBarOverlay: defaultTitleBarOverlayOptions,
     titleBarStyle: useInlineMenu
       ? 'hidden'
@@ -353,7 +357,7 @@ async function createMainWindow() {
   };
 
   // Note: on linux, for some weird reason, having these extra properties with 'frame: false' does not work
-  if (is.linux() && useInlineMenu) {
+  if (is.linux() && frameless) {
     delete decorations.titleBarOverlay;
     delete decorations.titleBarStyle;
   }

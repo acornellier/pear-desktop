@@ -59,6 +59,13 @@ and `wait` (no restart needed for renderer code; restart for backend code).
   `#queue.queue.store.store` (see `src/renderer.ts` for examples).
 - **Plugin config echoes.** `setConfig` comes back through `onConfigChange`
   later, possibly after newer changes: don't let the echo overwrite state.
+- **Hidden window.** The instance can start with its window unmapped (not in
+  `kdotool search`); `shot` then hangs, since nothing paints. Start it a
+  second time (`XDG_CONFIG_HOME=/tmp/pear-test ./node_modules/.bin/electron .`):
+  that instance hands over and the first one shows its window.
+- **DevTools.** An unpackaged build opens DevTools docked, which can shrink
+  `innerWidth` to a sliver. Close it from its own target:
+  `InspectorFrontendHost.closeWindow()`.
 - **Killing.** `pkill -f <pattern>` also matches the shell running it when the
   pattern is in its own command line. Use `stop.sh`.
 - **Rebuilding the real app** is `~/bin/pear-rebuild` (needs sudo: the user runs

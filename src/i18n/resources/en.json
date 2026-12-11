@@ -1033,6 +1033,10 @@
         "visualizer-type": "Visualizer Type"
       },
       "name": "Visualizer"
+    },
+    "window-controls": {
+      "description": "Hides the title bar and puts minimize, maximize and close in the top bar, which also moves the window (Linux)",
+      "name": "Window Controls"
     }
   }
 }
